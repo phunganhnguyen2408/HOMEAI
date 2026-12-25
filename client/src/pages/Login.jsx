@@ -87,7 +87,12 @@ function Login() {
                         />
                     </div>
 
-                    <label htmlFor="login-password">Mật khẩu</label>
+                    <div className="auth-label-row">
+                        <label htmlFor="login-password">Mật khẩu</label>
+                        <Link to="/forgot-password" className="auth-forgot-link">
+                            Quên mật khẩu?
+                        </Link>
+                    </div>
                     <div className="auth-input">
                         <Lock size={18} />
                         <input

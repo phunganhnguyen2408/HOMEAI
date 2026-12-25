@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
 const pool = require("./config/db");
+const { sendVoucherEmail } = require("./utils/mailer");
 
 const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
@@ -535,6 +536,76 @@ ${JSON.stringify(promptProducts)}
             500,
             "AI chưa thể trả lời. Hãy xem lỗi chi tiết trong terminal backend."
         );
+    }
+});
+
+// Đăng ký nhận tin khuyến mãi & gửi voucher 10% qua email
+app.post("/api/newsletter/subscribe", async (req, res) => {
+    try {
+        const email = req.body?.email;
+
+        if (typeof email !== "string" || !email.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Vui lòng nhập địa chỉ email của bạn."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Địa chỉ email không hợp lệ."
+            });
+        }
+
+        const voucherCode = "HOMEAI10";
+
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS homeai_newsletter_subscribers (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                email VARCHAR(190) NOT NULL UNIQUE,
+                voucher_code VARCHAR(32) NOT NULL DEFAULT 'HOMEAI10',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+
+        await pool.query(
+            `INSERT INTO homeai_newsletter_subscribers (email, voucher_code)
+             VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE voucher_code = VALUES(voucher_code)`,
+            [normalizedEmail, voucherCode]
+        );
+
+        const mailResult = await sendVoucherEmail(normalizedEmail, voucherCode);
+
+        if (mailResult.sent) {
+            return res.status(201).json({
+                success: true,
+                emailSent: true,
+                voucherCode,
+                message: `Đã gửi mã ưu đãi 10% (${voucherCode}) về email ${normalizedEmail}!`
+            });
+        }
+
+        console.log(
+            `[HOMEAI NEWSLETTER] Đã lưu ${normalizedEmail} (Voucher: ${voucherCode})`
+        );
+
+        return res.status(201).json({
+            success: true,
+            emailSent: false,
+            voucherCode,
+            message: `Đăng ký thành công! Mã ưu đãi 10% của bạn là ${voucherCode} (hãy cấu hình SMTP trong server/.env để gửi mail tự động).`
+        });
+    } catch (error) {
+        console.error("Lỗi đăng ký nhận tin:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Không thể đăng ký nhận tin lúc này. Vui lòng thử lại!"
+        });
     }
 });
 

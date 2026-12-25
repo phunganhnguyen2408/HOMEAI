@@ -22,6 +22,23 @@ Ngày cập nhật: 25/12/2026
   - **Thiết kế lại trang Yêu thích (`/favorites`)** (`client/src/pages/Favorites.jsx`, `client/src/styles/favorites.css`): Giao diện thẻ mới đồng bộ tông xanh ngọc HomeAI, có nút bỏ tim nổi góc ảnh, chip chất liệu/màu sắc, nút **Thêm vào giỏ** trực tiếp (kèm phản hồi "Đã thêm"), nút **Xóa tất cả**, đồng bộ ngay số lượng tim trên Header và thẻ trạng thái trống đẹp mắt.
   - **Nâng cấp trang Giỏ hàng (`/cart`)** (`client/src/pages/Cart.jsx`, `client/src/styles/cart.css`): Nền sáng nổi khối thẻ trắng, thanh tiến trình 3 bước đặt hàng, hiển thị rõ đơn giá & thành tiền từng sản phẩm, nút xóa kèm icon, khung tóm tắt đơn hàng nhấn màu xanh ngọc `#159a8c` và thẻ giỏ hàng trống hiện đại.
 
+## 4. Gửi Email Ưu đãi & Quên mật khẩu (OTP qua Email)
+- **Tạo mới**: `server/utils/mailer.js` (sử dụng `nodemailer` gửi email HTML chuẩn thương hiệu HomeAI qua SMTP/Gmail).
+- **Đăng ký nhận ưu đãi 10% qua Email**:
+  - Thêm API `POST /api/newsletter/subscribe` trong `server/app.js` (tự động tạo bảng `homeai_newsletter_subscribers` trong MySQL, lưu email và gửi email HTML chứa mã ưu đãi `HOMEAI10`).
+  - Kết nối form nhập email ở `client/src/components/Footer.jsx` với API backend.
+- **Quên mật khẩu & Đặt lại mật khẩu**:
+  - Thêm API `POST /api/auth/forgot-password` (tạo mã OTP 6 chữ số có hiệu lực 15 phút lưu trong bảng `homeai_password_resets` và gửi về email) và `POST /api/auth/reset-password` (xác thực OTP và cập nhật mật khẩu mới mã hóa `bcryptjs`) trong `server/routes/auth.js`.
+  - Thêm liên kết **"Quên mật khẩu?"** tại `client/src/pages/Login.jsx` và trang mới `client/src/pages/ForgotPassword.jsx` (`/forgot-password`).
+- **Cấu hình gửi Gmail thật (trong `server/.env`)**:
+  ```env
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=587
+  SMTP_USER=email_cua_ban@gmail.com
+  SMTP_PASS=mat_khau_ung_dung_16_ky_tu_cua_google
+  SMTP_FROM="HomeAI Smart Interior <email_cua_ban@gmail.com>"
+  ```
+
 ## 2. Nâng cấp Trợ lý AI Chat (Backend & Frontend)
 - **Cập nhật Backend**: `server/app.js`
   - Thiết lập chuỗi model **Gemini** ổn định kèm cơ chế **tự động chuyển dự phòng (auto-fallback)** và **timeout 12 giây/model**:

@@ -1,7 +1,9 @@
 const express = require("express");
+const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
+const { sendPasswordResetEmail } = require("../utils/mailer");
 const router = express.Router();
 const {
     authenticateToken
@@ -197,6 +199,183 @@ router.post("/login", async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Đăng nhập thất bại. Vui lòng thử lại."
+        });
+    }
+});
+
+// Tự động tạo bảng lưu mã OTP quên mật khẩu nếu chưa có
+async function ensurePasswordResetTable() {
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS homeai_password_resets (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            email VARCHAR(190) NOT NULL,
+            otp_code VARCHAR(10) NOT NULL,
+            expires_at DATETIME NOT NULL,
+            used TINYINT(1) NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_reset_email (email)
+        )
+    `);
+}
+
+// API yêu cầu gửi mã OTP quên mật khẩu về email
+router.post("/forgot-password", async (req, res) => {
+    try {
+        const email = req.body?.email;
+
+        if (typeof email !== "string" || !email.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Vui lòng nhập địa chỉ email đã đăng ký."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Địa chỉ email không hợp lệ."
+            });
+        }
+
+        const [users] = await pool.query(
+            `SELECT user_id, full_name, email, status
+             FROM homeai_users
+             WHERE email = ?`,
+            [normalizedEmail]
+        );
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy tài khoản nào sử dụng email này."
+            });
+        }
+
+        const user = users[0];
+
+        if (!isActive(user.status)) {
+            return res.status(403).json({
+                success: false,
+                message: "Tài khoản đang bị khóa. Vui lòng liên hệ quản trị viên."
+            });
+        }
+
+        await ensurePasswordResetTable();
+
+        // Vô hiệu hóa các mã OTP cũ chưa dùng của email này
+        await pool.query(
+            "UPDATE homeai_password_resets SET used = 1 WHERE email = ? AND used = 0",
+            [normalizedEmail]
+        );
+
+        const otpCode = String(crypto.randomInt(100000, 999999));
+
+        await pool.query(
+            `INSERT INTO homeai_password_resets (user_id, email, otp_code, expires_at)
+             VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 15 MINUTE))`,
+            [user.user_id, normalizedEmail, otpCode]
+        );
+
+        const mailResult = await sendPasswordResetEmail(
+            normalizedEmail,
+            user.full_name,
+            otpCode
+        );
+
+        if (mailResult.sent) {
+            return res.json({
+                success: true,
+                emailSent: true,
+                message: `Mã xác nhận 6 số đã được gửi tới email ${normalizedEmail}. Vui lòng kiểm tra hộp thư (kể cả mục Spam).`
+            });
+        }
+
+        console.log(`[HOMEAI DEV OTP] Email: ${normalizedEmail} | OTP: ${otpCode}`);
+
+        return res.json({
+            success: true,
+            emailSent: false,
+            devOtp: otpCode,
+            message: `Máy chủ chưa cấu hình SMTP gửi mail thật. Bạn có thể dùng mã OTP tạm (${otpCode}) để test đặt lại mật khẩu ngay, hoặc cấu hình SMTP_USER & SMTP_PASS trong server/.env để gửi về Gmail.`
+        });
+    } catch (error) {
+        console.error("Lỗi quên mật khẩu:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Không thể gửi mã xác nhận lúc này. Vui lòng thử lại sau."
+        });
+    }
+});
+
+// API xác nhận OTP và đặt lại mật khẩu mới
+router.post("/reset-password", async (req, res) => {
+    try {
+        const { email, otp, newPassword } = req.body || {};
+
+        if (!email?.trim() || !otp?.trim() || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Vui lòng nhập đầy đủ email, mã OTP và mật khẩu mới."
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Mật khẩu mới phải có ít nhất 8 ký tự."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedOtp = otp.trim();
+
+        await ensurePasswordResetTable();
+
+        const [records] = await pool.query(
+            `SELECT id, user_id
+             FROM homeai_password_resets
+             WHERE email = ?
+               AND otp_code = ?
+               AND used = 0
+               AND expires_at >= NOW()
+             ORDER BY id DESC
+             LIMIT 1`,
+            [normalizedEmail, normalizedOtp]
+        );
+
+        if (records.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Mã OTP không đúng hoặc đã hết hạn. Vui lòng yêu cầu mã mới."
+            });
+        }
+
+        const resetRecord = records[0];
+        const passwordHash = await bcrypt.hash(newPassword, 12);
+
+        await pool.query(
+            "UPDATE homeai_users SET password_hash = ? WHERE user_id = ?",
+            [passwordHash, resetRecord.user_id]
+        );
+
+        await pool.query(
+            "UPDATE homeai_password_resets SET used = 1 WHERE id = ?",
+            [resetRecord.id]
+        );
+
+        return res.json({
+            success: true,
+            message: "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới."
+        });
+    } catch (error) {
+        console.error("Lỗi đặt lại mật khẩu:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Không thể đặt lại mật khẩu lúc này. Vui lòng thử lại."
         });
     }
 });

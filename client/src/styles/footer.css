@@ -304,9 +304,17 @@
 }
 
 .footer-newsletter-success {
-    margin: 5px 0 0;
+    margin: 6px 0 0;
     color: #8ef2e7;
     font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.footer-newsletter-error {
+    margin: 6px 0 0;
+    color: #ffb4b4;
+    font-size: 11.5px;
+    line-height: 1.45;
 }
 
 /* ===== THANH BẢN QUYỀN DƯỚI CÙNG ===== */

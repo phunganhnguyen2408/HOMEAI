@@ -66,6 +66,53 @@
     font-weight: 600;
 }
 
+.auth-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 18px 0 8px;
+}
+
+.auth-label-row label {
+    margin: 0 !important;
+}
+
+.auth-forgot-link {
+    color: #159a8c;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-forgot-link:hover {
+    color: #155f69;
+    text-decoration: underline;
+}
+
+.auth-inline-btn {
+    margin-top: 12px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #159a8c;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.auth-inline-btn:hover:not(:disabled) {
+    color: #155f69;
+    text-decoration: underline;
+}
+
+.auth-inline-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .auth-input {
     display: flex;
     align-items: center;

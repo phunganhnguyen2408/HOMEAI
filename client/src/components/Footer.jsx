@@ -11,19 +11,52 @@ import {
     Send,
     Sparkles,
 } from "lucide-react";
+import { API_URL } from "../config/api";
 import "../styles/footer.css";
 
 const PAYMENT_METHODS = ["VNPAY", "MoMo", "ZaloPay", "VISA", "COD"];
 
 function Footer() {
     const [newsletterEmail, setNewsletterEmail] = useState("");
-    const [subscribed, setSubscribed] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [newsletterFeedback, setNewsletterFeedback] = useState({
+        type: "",
+        message: ""
+    });
 
-    const handleSubscribe = (event) => {
+    const handleSubscribe = async (event) => {
         event.preventDefault();
-        if (!newsletterEmail.trim()) return;
-        setSubscribed(true);
-        setNewsletterEmail("");
+        const trimmed = newsletterEmail.trim();
+        if (!trimmed || submitting) return;
+
+        setSubmitting(true);
+        setNewsletterFeedback({ type: "", message: "" });
+
+        try {
+            const response = await fetch(`${API_URL}/api/newsletter/subscribe`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: trimmed })
+            });
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Không thể đăng ký nhận tin lúc này.");
+            }
+
+            setNewsletterFeedback({
+                type: "success",
+                message: data.message
+            });
+            setNewsletterEmail("");
+        } catch (err) {
+            setNewsletterFeedback({
+                type: "error",
+                message: err.message || "Không thể kết nối máy chủ."
+            });
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const scrollToTop = () => {
@@ -163,17 +196,31 @@ function Footer() {
                                     value={newsletterEmail}
                                     onChange={(event) => {
                                         setNewsletterEmail(event.target.value);
-                                        if (subscribed) setSubscribed(false);
+                                        if (newsletterFeedback.message) {
+                                            setNewsletterFeedback({ type: "", message: "" });
+                                        }
                                     }}
+                                    disabled={submitting}
                                     required
                                 />
-                                <button type="submit" aria-label="Đăng ký nhận tin">
+                                <button
+                                    type="submit"
+                                    aria-label="Đăng ký nhận tin"
+                                    disabled={submitting}
+                                >
                                     <Send size={14} />
                                 </button>
                             </div>
-                            {subscribed && (
-                                <p className="footer-newsletter-success" role="status">
-                                    Cảm ơn bạn đã đăng ký nhận ưu đãi từ HomeAI!
+                            {newsletterFeedback.message && (
+                                <p
+                                    className={
+                                        newsletterFeedback.type === "error"
+                                            ? "footer-newsletter-error"
+                                            : "footer-newsletter-success"
+                                    }
+                                    role="status"
+                                >
+                                    {newsletterFeedback.message}
                                 </p>
                             )}
                         </form>
