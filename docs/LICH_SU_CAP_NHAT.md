@@ -15,6 +15,7 @@ Ngày cập nhật: 25/12/2026
     3. Danh mục không gian sống (Phòng khách, Phòng ngủ, Phòng bếp & ăn, Yêu thích, Giỏ hàng).
     4. Thông tin liên hệ (Showroom Hà Nội, Hotline `1900 0323`, Email `support@homeai.vn`, giờ làm việc) kèm form đăng ký nhận bản tin ưu đãi.
   - **Thanh bản quyền bên dưới**: Thông tin bản quyền, liên kết chính sách và nút cuộn mượt "Lên đầu trang".
+  - Đã tinh chỉnh lại chiều cao, khoảng đệm (padding/gap) và cỡ chữ của Footer cho gọn gàng, cân đối hơn trên tất cả các trang.
 
 ## 2. Nâng cấp Trợ lý AI Chat (Backend & Frontend)
 - **Cập nhật Backend**: `server/app.js`

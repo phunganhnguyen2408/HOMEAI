@@ -37,18 +37,14 @@ function Footer() {
                 <div className="footer-container footer-cta-inner">
                     <div className="footer-cta-text">
                         <span className="footer-cta-eyebrow">
-                            <Sparkles size={14} /> HOMEAI SMART INTERIOR
+                            <Sparkles size={13} /> HOMEAI SMART INTERIOR
                         </span>
-                        <h2>Sẵn sàng kiến tạo không gian sống mang dấu ấn riêng?</h2>
-                        <p>
-                            Trải nghiệm trợ lý thiết kế AI miễn phí hoặc kết nối trực tiếp
-                            với đội ngũ tư vấn nội thất của HomeAI.
-                        </p>
+                        <h2>Kiến tạo không gian sống mang dấu ấn riêng cùng AI</h2>
                     </div>
 
                     <div className="footer-cta-actions">
                         <Link to="/ai-design" className="footer-btn-primary">
-                            Trải nghiệm Thiết kế AI <ArrowUpRight size={17} />
+                            Thiết kế AI ngay <ArrowUpRight size={15} />
                         </Link>
                         <Link to="/contact" className="footer-btn-outline">
                             Liên hệ tư vấn
@@ -64,7 +60,7 @@ function Footer() {
                     <div className="footer-col footer-brand-col">
                         <Link to="/" className="footer-logo">
                             <div className="footer-logo-box">
-                                <House size={28} />
+                                <House size={22} />
                             </div>
                             <div className="footer-logo-text">
                                 <strong>HomeAI</strong>
@@ -73,9 +69,8 @@ function Footer() {
                         </Link>
 
                         <p className="footer-brand-desc">
-                            Nền tảng nội thất thông minh kết hợp giữa nghệ thuật bài trí
-                            tinh tế và công nghệ AI cá nhân hóa, giúp bạn hoàn thiện tổ ấm
-                            hiện đại, ấm cúng và tối ưu ngân sách.
+                            Nội thất thông minh kết hợp tư vấn AI cá nhân hóa, giúp bạn
+                            hoàn thiện tổ ấm hiện đại và tối ưu ngân sách.
                         </p>
 
                         <div className="footer-trust-list">
