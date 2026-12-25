@@ -17,7 +17,7 @@ Ngày cập nhật: 25/12/2026
   - **Thanh bản quyền gọn dưới cùng**: Thông tin bản quyền HomeAI, icon mạng xã hội và nút cuộn mượt "Lên đầu trang".
   - Đồng bộ font chữ Footer (`Arial, sans-serif`) giống hệt Header.
   - **Cập nhật lọc đúng phòng** (`client/src/pages/Home.jsx`, `client/src/pages/Products.jsx`, `client/src/components/Footer.jsx`): Khi bấm vào Phòng khách / Phòng ngủ / Phòng bếp ở Trang chủ hoặc Footer sẽ điều hướng kèm `?room=living_room|bedroom|kitchen` và lọc chính xác danh sách sản phẩm thuộc phòng đó.
-  - **Thu gọn chiều cao banner trang chủ** (`client/src/styles/home.css`): Giảm `min-height` banner từ `620px` xuống `460px` và tinh chỉnh khoảng cách nhãn góc dưới phải để không bị đè số slide.
+  - **Thu gọn chiều cao banner trang chủ** (`client/src/styles/home.css`): Điều chỉnh `min-height` banner từ `620px` xuống `540px` và tinh chỉnh khoảng cách nhãn góc dưới phải để không bị đè số slide.
 
 ## 2. Nâng cấp Trợ lý AI Chat (Backend & Frontend)
 - **Cập nhật Backend**: `server/app.js`
