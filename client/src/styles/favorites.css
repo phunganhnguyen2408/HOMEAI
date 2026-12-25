@@ -1,0 +1,389 @@
+.favorites-page {
+    min-height: calc(100vh - 130px);
+    background: #f4f8f7;
+    padding: 36px 38px 64px;
+    font-family: Arial, sans-serif;
+    color: #17313b;
+}
+
+.favorites-page *,
+.favorites-page *::before,
+.favorites-page *::after {
+    box-sizing: border-box;
+}
+
+.favorites-container {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+}
+
+/* ===== HEADER TRANG YÊU THÍCH ===== */
+.favorites-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #dfeae7;
+}
+
+.favorites-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #159a8c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.favorites-top h1 {
+    margin: 8px 0 6px;
+    font-size: 30px;
+    font-weight: 700;
+    color: #153c43;
+    line-height: 1.25;
+}
+
+.favorites-top p {
+    margin: 0;
+    color: #5f7679;
+    font-size: 14.5px;
+}
+
+.favorites-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.favorites-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #e3f5f2;
+    color: #155f69;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.favorites-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #f2cdd2;
+    background: #ffffff;
+    color: #d1384b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.favorites-clear-btn:hover {
+    background: #fff1f3;
+    border-color: #e53950;
+}
+
+/* ===== TRẠNG THÁI TRỐNG & ĐANG TẢI ===== */
+.favorites-empty-card {
+    max-width: 540px;
+    margin: 36px auto 12px;
+    padding: 46px 32px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #e1ece9;
+    box-shadow: 0 12px 32px rgba(21, 95, 105, 0.06);
+    text-align: center;
+}
+
+.favorites-empty-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ffe9ec 0%, #fff4f6 100%);
+    color: #e53950;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.favorites-empty-card h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: #153c43;
+}
+
+.favorites-empty-card p {
+    margin: 0 0 24px;
+    color: #657c7f;
+    font-size: 14.5px;
+    line-height: 1.65;
+}
+
+.favorites-empty-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fav-btn-primary,
+.fav-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.fav-btn-primary {
+    border: none;
+    background: #159a8c;
+    color: #ffffff;
+}
+
+.fav-btn-primary:hover {
+    background: #117c70;
+    transform: translateY(-1px);
+}
+
+.fav-btn-secondary {
+    border: 1px solid #cfe3df;
+    background: #ffffff;
+    color: #155f69;
+}
+
+.fav-btn-secondary:hover {
+    background: #eef8f6;
+    border-color: #159a8c;
+}
+
+.favorites-loading {
+    text-align: center;
+    padding: 48px 16px;
+    color: #5f7679;
+    font-size: 15px;
+}
+
+/* ===== LƯỚI SẢN PHẨM YÊU THÍCH ===== */
+.favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.fav-card {
+    background: #ffffff;
+    border: 1px solid #e2edea;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 6px 20px rgba(21, 95, 105, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.fav-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(21, 95, 105, 0.11);
+    border-color: #b9ded7;
+}
+
+.fav-card-media {
+    position: relative;
+    width: 100%;
+    height: 225px;
+    background: #eef4f2;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.fav-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.fav-card:hover .fav-card-media img {
+    transform: scale(1.04);
+}
+
+.fav-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7c9491;
+    font-size: 13px;
+}
+
+.fav-heart-remove {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: #e53950;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.fav-heart-remove:hover {
+    transform: scale(1.08);
+    background: #fff0f2;
+}
+
+.fav-card-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.fav-card-title {
+    margin: 0 0 8px;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #153c43;
+    min-height: 46px;
+    cursor: pointer;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.15s ease;
+}
+
+.fav-card-title:hover {
+    color: #159a8c;
+}
+
+.fav-card-price {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #159a8c;
+}
+
+.fav-card-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.fav-card-specs span {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #f1f7f6;
+    color: #4f696c;
+    font-size: 12px;
+}
+
+.fav-card-actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+}
+
+.fav-add-cart-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 9px;
+    background: #159a8c;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.fav-add-cart-btn:hover {
+    background: #117c70;
+}
+
+.fav-add-cart-btn.added {
+    background: #155f69;
+}
+
+.fav-detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 13px;
+    border: 1px solid #d2e4e0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #155f69;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.fav-detail-btn:hover {
+    background: #eef8f6;
+    border-color: #159a8c;
+}
+
+@media (max-width: 1200px) {
+    .favorites-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 860px) {
+    .favorites-page {
+        padding: 26px 20px 50px;
+    }
+
+    .favorites-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 560px) {
+    .favorites-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .favorites-top h1 {
+        font-size: 25px;
+    }
+}

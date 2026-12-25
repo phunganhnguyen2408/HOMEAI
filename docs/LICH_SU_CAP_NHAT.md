@@ -19,6 +19,8 @@ Ngày cập nhật: 25/12/2026
   - **Cập nhật lọc đúng phòng** (`client/src/pages/Home.jsx`, `client/src/pages/Products.jsx`, `client/src/components/Footer.jsx`): Khi bấm vào Phòng khách / Phòng ngủ / Phòng bếp ở Trang chủ hoặc Footer sẽ điều hướng kèm `?room=living_room|bedroom|kitchen` và lọc chính xác danh sách sản phẩm thuộc phòng đó.
   - **Thu gọn chiều cao banner trang chủ** (`client/src/styles/home.css`): Điều chỉnh `min-height` banner từ `620px` xuống `540px` và tinh chỉnh khoảng cách nhãn góc dưới phải để không bị đè số slide.
   - **Đồng đều thẻ sản phẩm** (`client/src/pages/Products.jsx`): Bỏ nhãn tên phòng (`product-room-label`) trên từng thẻ sản phẩm để tất cả các thẻ căn thẳng hàng đều nhau.
+  - **Thiết kế lại trang Yêu thích (`/favorites`)** (`client/src/pages/Favorites.jsx`, `client/src/styles/favorites.css`): Giao diện thẻ mới đồng bộ tông xanh ngọc HomeAI, có nút bỏ tim nổi góc ảnh, chip chất liệu/màu sắc, nút **Thêm vào giỏ** trực tiếp (kèm phản hồi "Đã thêm"), nút **Xóa tất cả**, đồng bộ ngay số lượng tim trên Header và thẻ trạng thái trống đẹp mắt.
+  - **Nâng cấp trang Giỏ hàng (`/cart`)** (`client/src/pages/Cart.jsx`, `client/src/styles/cart.css`): Nền sáng nổi khối thẻ trắng, thanh tiến trình 3 bước đặt hàng, hiển thị rõ đơn giá & thành tiền từng sản phẩm, nút xóa kèm icon, khung tóm tắt đơn hàng nhấn màu xanh ngọc `#159a8c` và thẻ giỏ hàng trống hiện đại.
 
 ## 2. Nâng cấp Trợ lý AI Chat (Backend & Frontend)
 - **Cập nhật Backend**: `server/app.js`
