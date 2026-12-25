@@ -348,13 +348,6 @@ function Products() {
                                     )}
                                 </div>
 
-                                {product.room_label && (
-                                    <span className="product-room-label">
-                                        {ROOM_LABELS[product.room_label] ||
-                                            product.room_label}
-                                    </span>
-                                )}
-
                                 <h2>{product.product_name}</h2>
 
                                 <p className="product-price">
