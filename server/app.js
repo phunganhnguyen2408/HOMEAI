@@ -208,9 +208,38 @@ app.get("/api/room-products/:room", async (req, res) => {
 });
 
 // Trợ lý AI thiết kế nội thất HOMEAI
+const AI_MODELS = [
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash"
+].filter((model, index, list) => model && list.indexOf(model) === index);
+
+const MODEL_STREAM_TIMEOUT_MS = 12 * 1000;
+
+// Ghi nhớ tạm các model đang 503/429 trong 60 giây để tránh chờ lâu lặp lại
+const modelCooldownUntil = new Map();
+const MODEL_COOLDOWN_MS = 60 * 1000;
+
+const isRetryableModelError = (error) => {
+    const status = error?.status || error?.statusCode;
+    const text = String(error?.message || "").toLowerCase();
+    return (
+        status === 404 ||
+        status === 429 ||
+        status === 503 ||
+        status === 504 ||
+        text.includes("unavailable") ||
+        text.includes("high demand") ||
+        text.includes("overloaded") ||
+        text.includes("resource_exhausted") ||
+        text.includes("quota")
+    );
+};
+
 app.post("/api/ai/chat", async (req, res) => {
     try {
         const message = req.body?.message;
+        const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
 
         if (typeof message !== "string" || !message.trim()) {
             return res.status(400).json({
@@ -284,16 +313,40 @@ app.post("/api/ai/chat", async (req, res) => {
             recommendation_key: product.recommendation_key
         }));
 
-        const prompt = `
-Bạn là trợ lý thiết kế nội thất HOMEAI. Trả lời tiếng Việt, thân thiện, ngắn gọn (tối đa 100 từ), đưa ra lời khuyên dễ áp dụng.
+        const systemInstruction = `
+Bạn là chuyên gia tư vấn thiết kế nội thất cao cấp của HOMEAI (Smart Interior).
+Phong cách trả lời:
+- Tiếng Việt tự nhiên, thân thiện, tinh tế và dễ áp dụng thực tế.
+- Độ dài gọn gàng (khoảng 100-180 từ), trình bày mạch lạc bằng các gạch đầu dòng ngắn về: phong cách/màu sắc, cách bố trí không gian và gợi ý sản phẩm phù hợp ngân sách.
+- Chỉ đề xuất sản phẩm có thật trong danh sách bên dưới; KHÔNG bịa tên, giá, chất liệu hay mã sản phẩm.
+- Ưu tiên sản phẩm phù hợp với loại phòng, phong cách và ngân sách khách hàng nêu ra (tối đa 3 sản phẩm).
+- Bắt buộc kết thúc câu trả lời bằng đúng một dòng riêng theo định dạng:
+  [PRODUCT_IDS: old:ID,room:ID]
+  (dùng chính xác recommendation_key trong dữ liệu; nếu không có sản phẩm phù hợp thì ghi [PRODUCT_IDS:]).
 
-Yêu cầu: ${message.trim()}
-
-Sản phẩm hiện có:
+Danh sách sản phẩm hiện có tại HOMEAI:
 ${JSON.stringify(promptProducts)}
+        `.trim();
 
-Ưu tiên sản phẩm phù hợp với phòng và ngân sách. Không bịa tên, giá hay mã. Chỉ đề xuất tối đa 3 sản phẩm, dùng đúng recommendation_key trong dữ liệu. Kết thúc bằng đúng một dòng: [PRODUCT_IDS: old:ID,room:ID]. Nếu không có gợi ý, dùng [PRODUCT_IDS:].
-        `;
+        // Chuẩn hóa lịch sử hội thoại gần nhất (tối đa 10 lượt) để AI nhớ ngữ cảnh
+        const historyContents = rawHistory
+            .slice(-10)
+            .filter(
+                (item) =>
+                    item &&
+                    (item.role === "user" || item.role === "assistant") &&
+                    typeof item.content === "string" &&
+                    item.content.trim()
+            )
+            .map((item) => ({
+                role: item.role === "assistant" ? "model" : "user",
+                parts: [{ text: item.content.trim().slice(0, 1500) }]
+            }));
+
+        const contents = [
+            ...historyContents,
+            { role: "user", parts: [{ text: message.trim() }] }
+        ];
 
         res.status(200).set({
             "Content-Type": "text/event-stream; charset=utf-8",
@@ -309,28 +362,74 @@ ${JSON.stringify(promptProducts)}
             }
         };
 
-        const stream = await ai.models.generateContentStream({
-            model: "gemini-3.5-flash",
-            contents: prompt,
-            config: {
-                maxOutputTokens: 1200,
-                temperature: 0.4,
-                thinkingConfig: {
-                    thinkingBudget: 0
-                }
-            }
-        });
+        const now = Date.now();
+        const readyModels = AI_MODELS.filter(
+            (m) => (modelCooldownUntil.get(m) || 0) <= now
+        );
+        const orderedModels = readyModels.length > 0 ? readyModels : AI_MODELS;
 
         let rawReply = "";
-        for await (const chunk of stream) {
-            const text = chunk.text || "";
-            if (text) {
-                rawReply += text;
-                sendEvent("chunk", { text });
+        let usedModel = orderedModels[0];
+        let lastError = null;
+
+        for (const modelName of orderedModels) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(
+                () => controller.abort(new Error("MODEL_TIMEOUT")),
+                MODEL_STREAM_TIMEOUT_MS
+            );
+            try {
+                const stream = await ai.models.generateContentStream({
+                    model: modelName,
+                    contents,
+                    config: {
+                        abortSignal: controller.signal,
+                        systemInstruction,
+                        maxOutputTokens: 1400,
+                        temperature: 0.45
+                    }
+                });
+
+                let modelReply = "";
+                for await (const chunk of stream) {
+                    clearTimeout(timeoutId);
+                    const text = chunk.text || "";
+                    if (text) {
+                        modelReply += text;
+                        sendEvent("chunk", { text });
+                    }
+                }
+                clearTimeout(timeoutId);
+
+                if (modelReply.trim()) {
+                    rawReply = modelReply;
+                    usedModel = modelName;
+                    modelCooldownUntil.delete(modelName);
+                    break;
+                }
+            } catch (err) {
+                clearTimeout(timeoutId);
+                lastError = err;
+                const isTimeout =
+                    err?.name === "AbortError" ||
+                    String(err?.message || "").includes("MODEL_TIMEOUT");
+                console.warn(
+                    `HOMEAI AI: Model ${modelName} lỗi (${isTimeout ? "TIMEOUT" : err?.status || err?.code || "N/A"}), thử model dự phòng...`
+                );
+
+                if ((isTimeout || isRetryableModelError(err)) && !rawReply) {
+                    modelCooldownUntil.set(modelName, Date.now() + MODEL_COOLDOWN_MS);
+                    continue;
+                }
+                throw err;
             }
         }
 
         if (!rawReply.trim()) {
+            if (lastError) {
+                throw lastError;
+            }
+
             console.error(
                 "Gemini trả về nội dung rỗng."
             );
@@ -360,9 +459,13 @@ ${JSON.stringify(promptProducts)}
             .replace(/\s*\[PRODUCT_IDS:\s*[^\]]*\]\s*/i, "")
             .trim();
 
-        console.log("HOMEAI AI: Tư vấn thành công.");
+        console.log(`HOMEAI AI (${usedModel}): Tư vấn thành công.`);
 
-        sendEvent("done", { reply, recommendedProducts });
+        sendEvent("done", {
+            reply,
+            recommendedProducts,
+            model: usedModel
+        });
         res.end();
     } catch (error) {
         // In đầy đủ thông tin lỗi để xác định nguyên nhân thật.

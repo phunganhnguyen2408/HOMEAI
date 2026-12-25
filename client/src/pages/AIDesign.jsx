@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     Bot,
@@ -10,6 +10,7 @@ import {
     UserRound,
     ArrowUpRight,
     WandSparkles,
+    RotateCcw,
 } from "lucide-react";
 import "../styles/ai-design.css";
 import { getProductImageUrl } from "../productImages";
@@ -36,20 +37,49 @@ const suggestions = [
     }
 ];
 
+const renderFormattedContent = (text) => {
+    if (typeof text !== "string") return text;
+    return text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+            return <strong key={idx}>{part.slice(2, -2)}</strong>;
+        }
+        return part;
+    });
+};
+
+const INITIAL_MESSAGES = [
+    {
+        role: "assistant",
+        content:
+            "Xin chào! Mình là trợ lý thiết kế HOMEAI. Hãy kể cho mình nghe về không gian bạn muốn thay đổi, phong cách yêu thích và ngân sách dự kiến nhé!"
+    }
+];
+
 function AIDesign() {
     const navigate = useNavigate();
     const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const [messages, setMessages] = useState([
-        {
-            role: "assistant",
-            content:
-                "Xin chào! Mình là trợ lý thiết kế HOMEAI. Hãy kể cho mình nghe về không gian bạn muốn thay đổi, phong cách yêu thích và ngân sách dự kiến nhé!"
+    const [activeModel, setActiveModel] = useState("GEMINI AI");
+    const [messages, setMessages] = useState(INITIAL_MESSAGES);
+    const chatMessagesRef = useRef(null);
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+        if (chatMessagesRef.current) {
+            chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight;
         }
-    ]);
+    }, [messages, isLoading]);
 
     const chooseSuggestion = (prompt) => {
         setMessage(prompt);
+        inputRef.current?.focus();
+    };
+
+    const resetConversation = () => {
+        if (isLoading) return;
+        setMessages(INITIAL_MESSAGES);
+        setMessage("");
+        inputRef.current?.focus();
     };
 
   
@@ -59,6 +89,11 @@ const sendMessage = async (event) => {
     const content = message.trim();
 
     if (!content || isLoading) return;
+
+    const historyToSend = messages.slice(1).map((item) => ({
+        role: item.role,
+        content: item.content
+    }));
 
     setMessages((current) => [
         ...current,
@@ -88,7 +123,10 @@ const sendMessage = async (event) => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ message: content })
+            body: JSON.stringify({
+                message: content,
+                history: historyToSend
+            })
         });
 
         if (!response.ok || !response.headers.get("content-type")?.includes("text/event-stream")) {
@@ -134,6 +172,9 @@ const sendMessage = async (event) => {
                     });
                 } else if (eventName === "done") {
                     receivedFinalResponse = true;
+                    if (data.model) {
+                        setActiveModel(data.model.toUpperCase());
+                    }
                     updateAssistantMessage({
                         content: data.reply,
                         products: Array.isArray(data.recommendedProducts)
@@ -253,12 +294,26 @@ const sendMessage = async (event) => {
                                 <p>Không gian của bạn bắt đầu từ đây</p>
                             </div>
                         </div>
-                        <span className="ai-chat-tag">
-                            <Sparkles size={14} /> SMART DESIGN
-                        </span>
+                        <div className="ai-chat-header-actions">
+                            <span className="ai-chat-tag">
+                                <Sparkles size={14} /> {activeModel}
+                            </span>
+                            {messages.length > 1 && (
+                                <button
+                                    type="button"
+                                    className="ai-reset-btn"
+                                    onClick={resetConversation}
+                                    disabled={isLoading}
+                                    title="Bắt đầu cuộc trò chuyện mới"
+                                >
+                                    <RotateCcw size={14} />
+                                    <span>Tạo mới</span>
+                                </button>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="ai-chat-messages">
+                    <div className="ai-chat-messages" ref={chatMessagesRef}>
                         {messages.map((item, index) => (
                             <div
                                 key={index}
@@ -282,7 +337,7 @@ const sendMessage = async (event) => {
                                             : "HOMEAI Assistant"}
                                     </span>
                                     <div className="message-content">
-                                        {item.content}
+                                        {renderFormattedContent(item.content)}
                                     </div>
                                     {item.products?.length > 0 && (
                                         <div className="ai-recommendations">
@@ -314,7 +369,7 @@ const sendMessage = async (event) => {
                                 </div>
                             </div>
                         ))}
-                                            {isLoading && (
+                        {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
                             <div className="ai-message assistant-message">
                                 <div className="ai-message-avatar">
                                     <Bot size={18} />
@@ -325,8 +380,13 @@ const sendMessage = async (event) => {
                                         HOMEAI Assistant
                                     </span>
 
-                                    <div className="message-content">
-                                        HOMEAI đang tư vấn cho bạn...
+                                    <div className="message-content ai-typing-bubble">
+                                        <span>HOMEAI đang phân tích và tư vấn</span>
+                                        <span className="ai-typing-dots" aria-hidden="true">
+                                            <i />
+                                            <i />
+                                            <i />
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -335,6 +395,7 @@ const sendMessage = async (event) => {
                     
                     <form className="ai-chat-form" onSubmit={sendMessage}>
                         <input
+                            ref={inputRef}
                             type="text"
                             value={message}
                             onChange={(event) => setMessage(event.target.value)}

@@ -4,6 +4,7 @@ import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Header from "./components/Header";
+import Footer from "./components/Footer";
 import Favorites from "./pages/Favorites";
 import AIDesign from "./pages/AIDesign";
 import Projects from "./pages/Projects";
@@ -49,6 +50,8 @@ function App() {
                 <Route path="/admin/products" element={<AdminList />} />
                 <Route path="/admin/settings" element={<AdminSettings />} />
             </Routes>
+
+            {!isAdminRoute && <Footer />}
         </>
     );
 }
