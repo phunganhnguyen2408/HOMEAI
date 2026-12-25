@@ -7,15 +7,13 @@ Ngày cập nhật: 25/12/2026
 - **Tạo mới**: `client/src/styles/footer.css`
 - **Cập nhật**: `client/src/App.jsx` (hiển thị `<Footer />` ở tất cả các trang người dùng, tự động ẩn trên các trang quản trị `/admin/*` tương tự `<Header />`).
 - **Nội dung & thiết kế Footer**:
-  - Đồng bộ tông màu xanh ngọc trầm (`#104850` – `#155f69`) và điểm nhấn xanh ngọc sáng (`#159a8c`, `#8edbd3`) theo nhận diện của Header HomeAI.
-  - **Dải CTA phía trên**: Kêu gọi trải nghiệm Trợ lý thiết kế AI (`/ai-design`) và Liên hệ tư vấn (`/contact`).
-  - **Bố cục 4 cột chính (responsive)**:
-    1. Thương hiệu HomeAI, mô tả ngắn và cam kết dịch vụ (miễn phí giao hàng, bảo hành 24 tháng, tư vấn AI 24/7).
-    2. Liên kết khám phá nhanh (Trang chủ, Sản phẩm, Thiết kế AI, Dự án mẫu, Liên hệ).
-    3. Danh mục không gian sống (Phòng khách, Phòng ngủ, Phòng bếp & ăn, Yêu thích, Giỏ hàng).
-    4. Thông tin liên hệ (Showroom Hà Nội, Hotline `1900 0323`, Email `support@homeai.vn`, giờ làm việc) kèm form đăng ký nhận bản tin ưu đãi.
-  - **Thanh bản quyền bên dưới**: Thông tin bản quyền, liên kết chính sách và nút cuộn mượt "Lên đầu trang".
-  - Đã tinh chỉnh lại chiều cao, khoảng đệm (padding/gap) và cỡ chữ của Footer cho gọn gàng, cân đối hơn trên tất cả các trang.
+  - Thiết kế nền trắng sáng hiện đại, đường viền phân tách tinh tế và căn chỉnh chiều rộng tràn đều hai bên (`padding: 0 38px`) đồng bộ với Header và lưới sản phẩm.
+  - **Bố cục 4 cột chuẩn thương mại điện tử (responsive)**:
+    1. Tổng đài hỗ trợ miễn phí (`1900 0323`), phương thức thanh toán (`VNPAY`, `MoMo`, `ZaloPay`, `VISA`, `COD`) và hộp đăng ký nhận tin khuyến mãi (voucher 10%).
+    2. Thông tin về chính sách (mua hàng Online, giao hàng & lắp đặt, đổi trả, bảo hành, tra cứu đơn hàng, yêu thích, giỏ hàng, bảo mật).
+    3. Dịch vụ và không gian sống (Trợ lý thiết kế AI, phòng khách, phòng ngủ, phòng bếp & ăn, dự án tiêu biểu, B2B, hợp tác kiến trúc sư).
+    4. Kết nối với HomeAI (Logo, mạng xã hội Facebook/YouTube/Instagram, Showroom Hà Nội, Email, giờ mở cửa và nhãn cam kết dịch vụ).
+  - **Thanh bản quyền gọn dưới cùng**: Thông tin bản quyền HomeAI và nút cuộn mượt "Lên đầu trang".
 
 ## 2. Nâng cấp Trợ lý AI Chat (Backend & Frontend)
 - **Cập nhật Backend**: `server/app.js`
