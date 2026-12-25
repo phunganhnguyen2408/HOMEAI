@@ -2,7 +2,7 @@
     width: 100%;
     background: linear-gradient(180deg, #104850 0%, #0b3339 100%);
     color: #dbecea;
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-family: Arial, sans-serif;
     margin-top: auto;
     border-top: 1px solid rgba(142, 219, 211, 0.16);
 }
@@ -49,7 +49,7 @@
 .footer-cta-text h2 {
     margin: 0;
     color: #ffffff;
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-family: Arial, sans-serif;
     font-size: clamp(17px, 1.55vw, 21px);
     font-weight: 700;
     line-height: 1.3;

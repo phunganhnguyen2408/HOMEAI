@@ -6,16 +6,19 @@ import "../styles/home.css";
 const categories = [
   {
     name: "Phòng khách",
+    room: "living_room",
     desc: "Nơi kết nối những khoảnh khắc",
     image: "photo-1600210492486-724fe5c67fb0",
   },
   {
     name: "Phòng ngủ",
+    room: "bedroom",
     desc: "Không gian nghỉ ngơi thư thái",
     image: "photo-1616486338812-3dadae4b4ace",
   },
   {
-    name: "Phòng ăn",
+    name: "Phòng bếp",
+    room: "kitchen",
     desc: "Ấm cúng trong từng bữa ăn",
     image: "photo-1600607687939-ce8a6c25118c",
   },
@@ -169,9 +172,7 @@ function Home() {
         <div className="home-category-grid">
           {categories.map((category, index) => (
             <Link
-              to={`/products?category=${encodeURIComponent(
-                category.name
-              )}`}
+              to={`/products?room=${category.room}`}
               className="home-category-card"
               key={category.name}
             >

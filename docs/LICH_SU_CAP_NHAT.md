@@ -15,6 +15,8 @@ Ngày cập nhật: 25/12/2026
     3. Không gian & Dịch vụ (Trợ lý thiết kế AI, phòng khách, phòng ngủ, phòng bếp & ăn, dự án nội thất mẫu).
     4. Liên hệ & Kết nối (Hotline `1900 0323`, Showroom Hà Nội, Email `support@homeai.vn`, form đăng ký nhận ưu đãi 10%).
   - **Thanh bản quyền gọn dưới cùng**: Thông tin bản quyền HomeAI, icon mạng xã hội và nút cuộn mượt "Lên đầu trang".
+  - Đồng bộ font chữ Footer (`Arial, sans-serif`) giống hệt Header.
+  - **Cập nhật lọc đúng phòng** (`client/src/pages/Home.jsx`, `client/src/pages/Products.jsx`, `client/src/components/Footer.jsx`): Khi bấm vào Phòng khách / Phòng ngủ / Phòng bếp ở Trang chủ hoặc Footer sẽ điều hướng kèm `?room=living_room|bedroom|kitchen` và lọc chính xác danh sách sản phẩm thuộc phòng đó.
 
 ## 2. Nâng cấp Trợ lý AI Chat (Backend & Frontend)
 - **Cập nhật Backend**: `server/app.js`

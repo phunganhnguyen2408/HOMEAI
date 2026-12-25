@@ -9,6 +9,24 @@ const ROOM_OPTIONS = [
     { label: "Phòng bếp", value: "kitchen" },
 ];
 
+function resolveRoomParam(searchParams) {
+    const raw = (
+        searchParams.get("room") ||
+        searchParams.get("category") ||
+        ""
+    )
+        .trim()
+        .toLocaleLowerCase("vi-VN");
+
+    if (!raw || raw === "all" || raw === "tất cả") return "all";
+    if (raw === "living_room" || raw.includes("khách")) return "living_room";
+    if (raw === "bedroom" || raw.includes("ngủ")) return "bedroom";
+    if (raw === "kitchen" || raw.includes("bếp") || raw.includes("ăn")) {
+        return "kitchen";
+    }
+    return "all";
+}
+
 const ROOM_LABELS = {
     living_room: "Phòng khách",
     bedroom: "Phòng ngủ",
@@ -54,7 +72,7 @@ function formatPrice(price) {
 
 function Products() {
     const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const [products, setProducts] = useState([]);
     const [favorites, setFavorites] = useState(() => {
@@ -69,10 +87,33 @@ function Products() {
     const [keyword, setKeyword] = useState(
         searchParams.get("search") || ""
     );
-    const [selectedRoom, setSelectedRoom] = useState("all");
+    const [selectedRoom, setSelectedRoom] = useState(() =>
+        resolveRoomParam(searchParams)
+    );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [selectedProduct, setSelectedProduct] = useState(null);
+
+    // Đồng bộ bộ lọc phòng và từ khóa khi điều hướng từ Trang chủ / Header / Footer
+    useEffect(() => {
+        const nextRoom = resolveRoomParam(searchParams);
+        const nextKeyword = searchParams.get("search") || "";
+        setSelectedRoom(nextRoom);
+        setKeyword(nextKeyword);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }, [searchParams]);
+
+    const handleSelectRoom = (roomValue) => {
+        setSelectedRoom(roomValue);
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete("category");
+        if (roomValue === "all") {
+            nextParams.delete("room");
+        } else {
+            nextParams.set("room", roomValue);
+        }
+        setSearchParams(nextParams, { replace: true });
+    };
 
     // Lưu danh sách yêu thích vào trình duyệt
     useEffect(() => {
@@ -225,7 +266,7 @@ function Products() {
                         className={
                             selectedRoom === room.value ? "active" : ""
                         }
-                        onClick={() => setSelectedRoom(room.value)}
+                        onClick={() => handleSelectRoom(room.value)}
                     >
                         {room.label}
                     </button>
@@ -352,7 +393,7 @@ function Products() {
                                 type="button"
                                 onClick={() => {
                                     setKeyword("");
-                                    setSelectedRoom("all");
+                                    handleSelectRoom("all");
                                 }}
                             >
                                 Xóa bộ lọc

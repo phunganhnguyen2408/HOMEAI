@@ -112,17 +112,17 @@ function Footer() {
                                 <Link to="/ai-design">Trợ lý thiết kế nội thất AI</Link>
                             </li>
                             <li>
-                                <Link to="/products?category=Ph%C3%B2ng%20kh%C3%A1ch">
+                                <Link to="/products?room=living_room">
                                     Nội thất phòng khách
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/products?category=Ph%C3%B2ng%20ng%E1%BB%A7">
+                                <Link to="/products?room=bedroom">
                                     Nội thất phòng ngủ
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/products?category=Ph%C3%B2ng%20%C4%83n">
+                                <Link to="/products?room=kitchen">
                                     Nội thất phòng bếp &amp; ăn
                                 </Link>
                             </li>
